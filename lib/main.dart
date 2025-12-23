@@ -160,12 +160,27 @@ class _HomePageState extends State<HomePage> {
   }
 
   List<Widget> displayBoxes(Size screen) {
-    if (results.isEmpty) return [];
+    if (results.isEmpty || controller == null) return [];
+
+    final previewSize = controller!.value.previewSize!;
+    final previewH = previewSize.height;
+    final previewW = previewSize.width;
+
+    final scaleX = screen.width / previewH;
+    final scaleY = screen.height / previewW;
+
+    final scale = scaleX > scaleY ? scaleX : scaleY;
+
+    final offsetX = (screen.width - previewH * scale) / 2;
+    final offsetY = (screen.height - previewW * scale) / 2;
+
     return results.map((result) {
-      double left = result["box"][0] * screen.width / 320;
-      double top = result["box"][1] * screen.height / 320;
-      double width = (result["box"][2] - result["box"][0]) * screen.width / 320;
-      double height = (result["box"][3] - result["box"][1]) * screen.height / 320;
+      final box = result["box"];
+
+      double left = box[0] * scale + offsetX;
+      double top = box[1] * scale + offsetY;
+      double width = (box[2] - box[0]) * scale;
+      double height = (box[3] - box[1]) * scale;
 
       return Positioned(
         left: left,
@@ -177,12 +192,20 @@ class _HomePageState extends State<HomePage> {
             border: Border.all(color: Colors.red, width: 2),
             borderRadius: BorderRadius.circular(4),
           ),
-          child: Text(
-            "${result["tag"]} ${(result["box"][4] * 100).toStringAsFixed(0)}%",
-            style: const TextStyle(backgroundColor: Colors.red, color: Colors.white, fontSize: 12),
+          child: Align(
+            alignment: Alignment.topLeft,
+            child: Container(
+              color: Colors.red,
+              padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
+              child: Text(
+                "${result["tag"]} ${(box[4] * 100).toStringAsFixed(0)}%",
+                style: const TextStyle(color: Colors.white, fontSize: 12),
+              ),
+            ),
           ),
         ),
       );
     }).toList();
   }
+
 }
